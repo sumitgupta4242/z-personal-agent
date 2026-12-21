@@ -3,9 +3,12 @@
 **Personal AI agent with persistent memory, hybrid RAG and typed tool use.**
 
 Production-ready v2 of [Z AI-Agent](https://github.com/sumitgupta4242/Z-ai-agent)
-(v1: LangChain/RAG prototype over Google Workspace + Telegram). V1 proved the
-idea; v2 rebuilds it as a platform: a bounded agent runtime, approval gates
-before any write action, tiered long-term memory separate from document RAG,
+(v1: Streamlit + local Ollama prototype controlling Google Workspace
+through 28 tools). V1 proved the idea; the Day-1 audit
+(`docs/migration-from-v1.md`) recorded its limits — no memory, no
+retrieval, no approval gates, no evaluation. V2 rebuilds it as a
+platform: a bounded agent runtime, approval gates before any write
+action, tiered long-term memory separate from document RAG,
 provider-independent model routing with cost caps, and a Harbor-style
 golden-task evaluation harness.
 

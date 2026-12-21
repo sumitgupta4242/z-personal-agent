@@ -26,3 +26,23 @@
   rationalising whatever is already there.
 - Next (Day 1, Mon 21 Dec): run the audit against the checklist and write
   `docs/migration-from-v1.md`.
+
+## 2026-12-21 — Day 1: v1 audit
+- Audited Z AI-Agent (v1) against the checklist and wrote
+  `docs/migration-from-v1.md`: keep/discard table, dependency/licence
+  inventory, golden-task seeds, open questions.
+- Correction: v1 is Streamlit + local Ollama + 28 Google Workspace
+  tools — no LangChain, ChromaDB, RAG or Telegram, despite earlier
+  descriptions. README fixed in this commit. The missing pieces
+  (memory, retrieval, approvals, evals) are the v2 scope.
+- Security finding: v1 history still contains the OAuth credential
+  material removed in a later commit — removal is not erasure.
+  Rotation/revocation decision flagged for Sumit; nothing from v1
+  history enters v2. Local Gitleaks run did not complete here, so
+  that scan stays an explicit follow-up, not a claimed result.
+- Learned: v1's riskiest design choice was write tools with no
+  approval gate (send/delete/make-public). That single gap justifies
+  v2's policy-before-write-tools ordering.
+- Next (Day 2, Tue 22 Dec): repo already exists (ahead of plan), so
+  Day 2 becomes ADR-0001 (new-repo decision) + Month-1 issue backlog
+  with acceptance criteria.
