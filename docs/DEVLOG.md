@@ -46,3 +46,20 @@
 - Next (Day 2, Tue 22 Dec): repo already exists (ahead of plan), so
   Day 2 becomes ADR-0001 (new-repo decision) + Month-1 issue backlog
   with acceptance criteria.
+
+## 2026-12-22 — Day 2: ADR-0001 + Month-1 backlog
+- Repo already existed (created 19 Dec, ahead of the plan's Day 2), so
+  today recorded the decision instead of re-creating it:
+  `docs/adr/0001-new-repo.md` — new public repo for v2, v1 stays public
+  and cross-linked, nothing from v1 history copied in. Alternatives
+  (evolve in place, private-until-launch, microservices) recorded with
+  reasons.
+- Wrote `docs/month-1-backlog.md`: 28 items for Days 3–30, each with
+  its acceptance test and planned commit message, plus the Month-1
+  exit gate. GitHub issues are not filed yet — the backlog doc is the
+  source of truth until filing is worth the noise.
+- Learned: an ADR written after the fact is still worth it if it is
+  honest about when the decision was taken — future-me (and an
+  interviewer) needs the alternatives, not just the outcome.
+- Next (Day 3, Wed 23 Dec): monorepo scaffold (`apps/`, `packages/`,
+  `workers/`, `infra/`, Makefile, `.gitignore`, `.env.example`).

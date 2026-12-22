@@ -13,7 +13,8 @@ provider-independent model routing with cost caps, and a Harbor-style
 golden-task evaluation harness.
 
 Built in public over 180 days (21 Dec 2026 – 18 Jun 2027), one meaningful
-commit a day. See `docs/ROADMAP.md` and `docs/DEVLOG.md`.
+commit a day. See `docs/ROADMAP.md`, `docs/DEVLOG.md`,
+`docs/month-1-backlog.md` and `docs/adr/0001-new-repo.md`.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
