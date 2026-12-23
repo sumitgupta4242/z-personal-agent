@@ -16,6 +16,20 @@ Built in public over 180 days (21 Dec 2026 – 18 Jun 2027), one meaningful
 commit a day. See `docs/ROADMAP.md`, `docs/DEVLOG.md`,
 `docs/month-1-backlog.md` and `docs/adr/0001-new-repo.md`.
 
+## Layout
+```
+apps/web            Next.js chat UI (Day 6)
+apps/api            FastAPI service — /api/v1, auth, SSE runs
+packages/agent-core Bounded state-machine runtime, schemas, context
+packages/model-providers  Provider interface, fake + hosted adapters
+packages/tools      Typed tool registry, policy + approval gate
+packages/evals      Golden-task harness (30 -> 350-400 tasks)
+workers/worker      arq jobs: memory extraction, ingestion
+infra/              Docker, Compose, deploy
+```
+Each package README states its ownership and rules. `make help` lists
+the available commands.
+
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
 structured logging / OpenTelemetry · Docker · CI with eval smoke tests

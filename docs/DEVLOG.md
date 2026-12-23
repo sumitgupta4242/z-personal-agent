@@ -63,3 +63,24 @@
   interviewer) needs the alternatives, not just the outcome.
 - Next (Day 3, Wed 23 Dec): monorepo scaffold (`apps/`, `packages/`,
   `workers/`, `infra/`, Makefile, `.gitignore`, `.env.example`).
+
+## 2026-12-23 — Day 3: monorepo scaffold
+- Scaffolded the v2 layout: `apps/web`, `apps/api`,
+  `packages/agent-core`, `packages/model-providers`, `packages/tools`,
+  `packages/evals`, `workers/worker`, `infra/`, root `Makefile`,
+  `.gitignore`, `.env.example`. Each package README states what it owns,
+  its hard rules, and which day its first real code lands — no empty
+  placeholder code pretending to be features.
+- Rules written into the scaffold itself: agent-core stays pure (no I/O,
+  no provider SDKs); no write tool before the Day-28 approval gate;
+  secrets via environment only (`.env` git-ignored, `.env.example`
+  names-only); worker jobs idempotent/resumable.
+- `make help` and `make tree` verified locally. `make lint typecheck
+  test` deliberately do not exist yet — that is Day 4's commit, and a
+  stub that always passes would be a fake green.
+- Learned: a scaffold is a set of boundary decisions, not folders. The
+  ownership READMEs are where future-me checks "does this belong here?"
+  before the codebase is big enough to argue back.
+- Next (Day 4, Thu 24 Dec): Python tooling — `pyproject.toml`, Ruff,
+  Pyright, pytest, pre-commit incl. Gitleaks; `make lint typecheck
+  test` green on the empty packages.
