@@ -1,0 +1,63 @@
+# Z Personal Agent — Python tooling (Day 4).
+#
+# One root pyproject for the whole monorepo: the API, worker and packages
+# share one lint/type/test bar. Runtime dependencies arrive with the code
+# that needs them (FastAPI Day 10+, SQLAlchemy Day 13); today only the
+# dev toolchain is pinned, so `make lint typecheck test` is green on the
+# still-empty packages and stays the gate every later day must pass.
+
+[project]
+name = "z-personal-agent"
+version = "0.0.0"
+description = "Personal AI agent with persistent memory, hybrid RAG and typed tool use"
+requires-python = ">=3.12"
+dependencies = []
+
+# The repo root is not an installable package (apps/packages own their
+# code); uv only manages the environment and the dev toolchain here.
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.7.0",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+# --- Ruff: lint + format -------------------------------------------------
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["apps/api", "packages", "workers", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports, undefined names)
+    "I",   # import sorting
+    "UP",  # pyupgrade (modern syntax for the target version)
+    "B",   # bugbear (mutable defaults, blind except, ...)
+    "SIM", # simplify
+    "RUF", # ruff-specific checks
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# --- Pyright: strict typing ----------------------------------------------
+# Strict from day one, while the codebase is empty: loosening later is a
+# deliberate decision, tightening later is a migration. agent-core in
+# particular must stay fully typed — it is the pure domain layer.
+[tool.pyright]
+include = ["apps/api", "packages", "workers", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+
+# --- pytest ---------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

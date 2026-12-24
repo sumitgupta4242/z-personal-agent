@@ -30,6 +30,15 @@ infra/              Docker, Compose, deploy
 Each package README states its ownership and rules. `make help` lists
 the available commands.
 
+## Development
+Python 3.12, managed with [uv](https://docs.astral.sh/uv/):
+```bash
+make install   # uv sync + pre-commit hooks (Ruff, Gitleaks, ...)
+make check     # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
+```
+One root `pyproject.toml` sets the bar for the whole monorepo; dev tools
+are pinned there and in `uv.lock`.
+
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
 structured logging / OpenTelemetry · Docker · CI with eval smoke tests

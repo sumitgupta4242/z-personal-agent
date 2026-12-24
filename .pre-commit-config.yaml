@@ -1,0 +1,24 @@
+# Pre-commit hooks (Day 4). Install once: `uv run pre-commit install`.
+# Gitleaks is non-negotiable here: the v1 audit (Day 1) found OAuth
+# credential material in v1's public history — removal is not erasure.
+# v2 stops secrets at the commit, not after it.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

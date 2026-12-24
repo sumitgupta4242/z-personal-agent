@@ -84,3 +84,23 @@
 - Next (Day 4, Thu 24 Dec): Python tooling — `pyproject.toml`, Ruff,
   Pyright, pytest, pre-commit incl. Gitleaks; `make lint typecheck
   test` green on the empty packages.
+
+## 2026-12-24 — Day 4: Python tooling
+- One root `pyproject.toml` for the monorepo: Python 3.12 floor
+  (`.python-version`), uv-managed environment (`package = false` — the
+  root is not an installable package), dev toolchain pinned exactly
+  (Ruff, Pyright, pytest, pre-commit) with `uv.lock` committed.
+- Gates: Ruff lint + format (E/F/I/UP/B/SIM/RUF, line length 100),
+  Pyright **strict** from day one while the codebase is still empty,
+  pytest. `make lint typecheck test` (or `make check`) all green;
+  `tests/test_tooling_smoke.py` pins the contract itself — pinned dev
+  tools, strict mode, Makefile gates, Gitleaks hook — so loosening the
+  bar fails a test instead of passing silently.
+- Pre-commit: Ruff (fix + format), standard file checks, and Gitleaks.
+  That last one is the Day-1 lesson applied: v1's history still holds
+  OAuth credential material, so v2 stops secrets at the commit.
+- Learned: strict typing is cheapest before there is code to argue
+  with. Setting the bar on empty packages means every later day writes
+  to it from the first line, instead of a painful tightening migration.
+- Next (Day 5, Fri 25 Dec): light day — `docs/architecture.md` +
+  ADR-0002 (modular monolith) + ADR-0003 (Postgres+pgvector vs ChromaDB).
