@@ -104,3 +104,26 @@
   to it from the first line, instead of a painful tightening migration.
 - Next (Day 5, Fri 25 Dec): light day — `docs/architecture.md` +
   ADR-0002 (modular monolith) + ADR-0003 (Postgres+pgvector vs ChromaDB).
+
+## 2026-12-25 — Day 5: architecture doc + ADR-0002/0003
+- Light day, docs only: `docs/architecture.md` is the map — system
+  diagram (Mermaid), component ownership with hard rules, the bounded
+  run state machine (queued → running → awaiting_approval →
+  completed/failed/cancelled) with its invariants, five trust
+  boundaries, memory-vs-retrieval separation, and eval hooks.
+- `docs/adr/0002-modular-monolith.md`: one deployable, strict module
+  boundaries, worker as a process not a service; microservices,
+  Kubernetes, flat package, and serverless-per-tool recorded as
+  rejected with reasons. Extraction only on a measured bottleneck.
+- `docs/adr/0003-postgres-pgvector.md`: PostgreSQL + pgvector as the
+  single system of record; ChromaDB + Postgres rejected because two
+  stores means two deletion/backup paths and ACL post-filtering across
+  systems — exactly where cross-user leakage lives. Embedding
+  model/version recorded per row so a model change is a backfill.
+- Learned: the architecture doc and the ADRs do different jobs — the
+  doc says what the system is, the ADRs say what it deliberately is
+  not. Writing the rejected alternatives down is what stops Month-3 me
+  from re-litigating them without new evidence.
+- Next (Day 6, Sat 26 Dec): frontend init — Next.js + TypeScript
+  strict + Tailwind + ESLint/Prettier + Vitest in `apps/web`,
+  placeholder landing + chat shell; lint/typecheck/test/build green.
