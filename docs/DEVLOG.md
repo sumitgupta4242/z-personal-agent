@@ -127,3 +127,26 @@
 - Next (Day 6, Sat 26 Dec): frontend init — Next.js + TypeScript
   strict + Tailwind + ESLint/Prettier + Vitest in `apps/web`,
   placeholder landing + chat shell; lint/typecheck/test/build green.
+
+## 2026-12-26 — Day 6: frontend init
+- `apps/web` is now a real Next.js app: strict TypeScript
+  (`strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`),
+  Tailwind, ESLint (Next core-web-vitals), Prettier, Vitest. Versions
+  pinned exactly with `pnpm-lock.yaml` committed, same reproducibility
+  rule as the Python toolchain. ESLint/TypeScript are held at the
+  newest versions `eslint-config-next` actually supports as peers —
+  latest-major pins that fail peer checks are not "more modern",
+  they are broken.
+- Placeholder landing page + chat shell. The shell is honest about
+  being local-only (no API/model/memory until the Month-1 API and
+  SSE days): it echoes locally and says nothing was sent anywhere.
+  Composer logic lives in `src/lib/chat.ts` (trim, reject blank,
+  cap length) so it is unit-testable without rendering.
+- Gates green locally: `pnpm lint`, `pnpm typecheck`, `pnpm test`
+  (6 tests: composer logic + component behaviour), `pnpm build`,
+  `pnpm format:check`.
+- Learned: a placeholder that pretends to work teaches the wrong
+  thing. Labelling the shell as a shell keeps the demo honest and
+  makes the Day-29 SSE wiring a visible before/after.
+- Next (Day 7, Sun 27 Dec): light review day — Week-52 dev-log,
+  groom Week-2 backlog, README quickstart stub.
