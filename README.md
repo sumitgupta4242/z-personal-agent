@@ -30,21 +30,39 @@ infra/              Docker, Compose, deploy
 Each package README states its ownership and rules. `make help` lists
 the available commands.
 
-## Development
-Python 3.12, managed with [uv](https://docs.astral.sh/uv/):
+## Quickstart (honest stub — Week 1 state)
+What runs today is the web shell and the Python quality gates. There is
+no API, database or model call yet; those land in Week 2 onwards
+(Docker/Compose Days 8–9, config Day 10, DB Day 13). Commands below
+are only ones that work at this commit.
+
+Web shell (Next.js, local-only echo — nothing is sent anywhere):
 ```bash
-make install   # uv sync + pre-commit hooks (Ruff, Gitleaks, ...)
-make check     # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
+cd apps/web
+pnpm install
+pnpm dev        # landing page + chat shell
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
+
+Python gates (repo root, Python 3.12 via [uv](https://docs.astral.sh/uv/)):
+```bash
+make install    # uv sync + pre-commit hooks (Ruff, Gitleaks, ...)
+make check      # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
+```
+
 One root `pyproject.toml` sets the bar for the whole monorepo; dev tools
-are pinned there and in `uv.lock`.
+are pinned there and in `uv.lock`. The one-command full stack
+(`docker compose up`: api + web + worker + Postgres/pgvector + Redis)
+arrives on Day 9 and will replace this stub.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
 structured logging / OpenTelemetry · Docker · CI with eval smoke tests
 
 ## Status
-🚧 Month 1 — foundations. Monthly tags `v0.1.0` → `v1.0.0`.
+🚧 Month 1 — foundations (Week 1 done: audit, scaffold, tooling,
+architecture, web shell; see `docs/devlog/2026-w52.md`).
+Monthly tags `v0.1.0` → `v1.0.0`.
 
 ## Author
 Sumit Gupta — [GitHub](https://github.com/sumitgupta4242) ·

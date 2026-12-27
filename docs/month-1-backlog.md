@@ -11,10 +11,10 @@ golden tasks run in CI; cost/latency are measured from day one.
 
 | Day / date | Item | Acceptance | Commit |
 |---|---|---|---|
-| 3 · Wed 23 Dec | Monorepo scaffold: `apps/web`, `apps/api`, `packages/agent-core`, `packages/model-providers`, `packages/tools`, `packages/evals`, `workers/worker`, `infra/`, root `Makefile`, `.gitignore`, `.env.example` | Tree matches plan; each package README states ownership; `make help` works | `chore(repo): scaffold v2 monorepo` |
-| 4 · Thu 24 Dec | Python tooling: `pyproject.toml`, Ruff, Pyright, pytest, pre-commit (incl. Gitleaks) | `make lint typecheck test` green on empty packages | `chore(python): configure linting, typing, tests, pre-commit` |
-| 5 · Fri 25 Dec | Light day: `docs/architecture.md` (diagram, state machine, trust boundaries) + ADR-0002 modular monolith, ADR-0003 Postgres+pgvector vs ChromaDB | Decisions and alternatives recorded | `docs(adr): record monolith and pgvector decisions` |
-| 6 · Sat 26 Dec | Frontend init: Next.js + TS strict + Tailwind + ESLint/Prettier + Vitest in `apps/web`; placeholder landing + chat shell | `pnpm lint typecheck test build` pass | `chore(web): initialise Next.js app with strict TypeScript` |
+| 3 · Wed 23 Dec ✅ `9548293` | Monorepo scaffold: `apps/web`, `apps/api`, `packages/agent-core`, `packages/model-providers`, `packages/tools`, `packages/evals`, `workers/worker`, `infra/`, root `Makefile`, `.gitignore`, `.env.example` | Tree matches plan; each package README states ownership; `make help` works | `chore(repo): scaffold v2 monorepo` |
+| 4 · Thu 24 Dec ✅ `ecc4b21` | Python tooling: `pyproject.toml`, Ruff, Pyright, pytest, pre-commit (incl. Gitleaks) | `make lint typecheck test` green on empty packages | `chore(python): configure linting, typing, tests, pre-commit` |
+| 5 · Fri 25 Dec ✅ `f216b10` | Light day: `docs/architecture.md` (diagram, state machine, trust boundaries) + ADR-0002 modular monolith, ADR-0003 Postgres+pgvector vs ChromaDB | Decisions and alternatives recorded | `docs(adr): record monolith and pgvector decisions` |
+| 6 · Sat 26 Dec ✅ `dcfb87f` | Frontend init: Next.js + TS strict + Tailwind + ESLint/Prettier + Vitest in `apps/web`; placeholder landing + chat shell | `pnpm lint typecheck test build` pass | `chore(web): initialise Next.js app with strict TypeScript` |
 | 7 · Sun 27 Dec | Review/rest: week dev-log, groom Week-2 items, README quickstart stub | Dev-log states shipped/learned/next; backlog reprioritised | `docs(devlog): week 52 review and week 1 retrospective` |
 | 8 · Mon 28 Dec | Dockerfiles (api, worker, web) + `.dockerignore`; multi-stage, non-root user | Images build; no `.env`/cache in image layers | `build(docker): add api, worker and web images` |
 | 9 · Tue 29 Dec | `docker-compose.yml`: api, web, worker, Postgres+pgvector, Redis; healthchecks; `make up/down/logs` | Fresh clone → one command → all services healthy | `build(compose): add local development stack` |
@@ -48,3 +48,24 @@ golden tasks run in CI; cost/latency are measured from day one.
 - Secrets via environment only; Gitleaks in pre-commit (Day 4) and CI
   (Day 22). Nothing from v1 history enters this repo (ADR-0001).
 - No spend without explicit approval; paid-API cap ~US$10/month.
+
+## Week-2 groom (Day 7 review, 27 Dec 2026)
+
+Theme: **a runnable local stack before any feature code.** Order is
+deliberate and stays as planned: Dockerfiles (Day 8) → Compose stack
+(Day 9) → typed config (Day 10) → domain schemas (Day 11) → prompt
+registry (Day 12) → DB foundation (Day 13) → golden-task schema
+(Day 14, light Sunday).
+
+- Days 3-6 landed on plan, one commit each, gates green before push.
+  No item is carried over, so Week 2 needs no catch-up slot.
+- Risk 1: Day 8/9 image builds can eat the day (base-image pulls,
+  pnpm store caching, pgvector image choice). Mitigation: minimal
+  Dockerfiles first, optimisation only if a build is measurably slow.
+- Risk 2: Day 10 config and Day 13 Alembic both touch `.env.example`;
+  keep one documented variable list, added to — never forked.
+- Risk 3: holiday-week pace (31 Dec / 1 Jan are light days by design).
+  Schemas and prompt registry are sized to fit; if either slips, it
+  moves to the next light day rather than borrowing from Day 13.
+- Explicitly not in Week 2: CI (Day 22), auth (Day 23), any model
+  call, any write tool. The approval gate still precedes write tools.

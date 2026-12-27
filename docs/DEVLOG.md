@@ -150,3 +150,21 @@
   makes the Day-29 SSE wiring a visible before/after.
 - Next (Day 7, Sun 27 Dec): light review day — Week-52 dev-log,
   groom Week-2 backlog, README quickstart stub.
+
+## 2026-12-27 — Day 7: Week-52 review
+- Light Sunday review, as planned. Wrote the week retrospective in
+  `docs/devlog/2026-w52.md`: what shipped Days 1-6, what was learned,
+  what is deliberately still missing, and Week-2 priorities.
+- Groomed `docs/month-1-backlog.md`: Days 3-6 marked done with their
+  commit SHAs, Week-2 (Days 8-14) reprioritised around one theme —
+  a runnable local stack before any feature code — with the risks
+  that could slip it named up front.
+- README gained an honest quickstart stub: what runs today (web shell
+  + Python gates), what does not exist yet (API, database, compose
+  stack), and the exact commands for each. No command is documented
+  before it works.
+- Learned: a review day is where scope creep gets caught. Week 1
+  stayed on plan because every day had one acceptance test; Week 2
+  keeps that rule even though Docker/compose/config tempt bundling.
+- Next (Day 8, Mon 28 Dec): Dockerfiles for api, worker and web —
+  multi-stage, non-root, no `.env`/cache in image layers.
