@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help tree install lint format typecheck test check
+.PHONY: help tree install lint format typecheck test check docker-build
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -28,3 +28,8 @@ test: ## pytest
 	uv run pytest
 
 check: lint typecheck test ## All gates: lint + typecheck + test
+
+docker-build: ## Build api, worker and web images (Day 8)
+	docker build -f apps/api/Dockerfile -t z-personal-agent-api .
+	docker build -f workers/worker/Dockerfile -t z-personal-agent-worker .
+	docker build -t z-personal-agent-web apps/web

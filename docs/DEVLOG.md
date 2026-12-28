@@ -168,3 +168,32 @@
   keeps that rule even though Docker/compose/config tempt bundling.
 - Next (Day 8, Mon 28 Dec): Dockerfiles for api, worker and web —
   multi-stage, non-root, no `.env`/cache in image layers.
+
+## 2026-12-28 — Day 8: Dockerfiles (api, worker, web)
+- Three multi-stage, non-root images. API/worker build from the repo
+  root (shared `packages/` + one root `pyproject.toml`/`uv.lock`,
+  ADR-0002): uv builder stage syncs frozen runtime deps only
+  (`--no-dev`, so Ruff/Pyright/pytest never enter the image), slim
+  Python 3.12 runtime runs as `app`. Web builds from `apps/web`:
+  pnpm pinned to the `packageManager` version, frozen lockfile,
+  Next.js standalone output (`next.config.ts`), runner ships only
+  the traced server + static assets as `nextjs`.
+- Root + web `.dockerignore`: `.env*`, keys, `.venv`, caches,
+  `node_modules`, `.next` can never enter a build context — runtime
+  config comes from the environment, never a baked file. That is the
+  Day-1 v1 lesson applied to images.
+- Honest placeholders: api/worker have no entrypoint yet (config
+  Day 10, router Day 17, arq with first job), so their default
+  command prints that instead of pretending to serve. `make
+  docker-build` builds all three.
+- Verified: `tests/test_dockerfiles.py` (6 contract tests —
+  multi-stage, non-root, frozen installs, ignore rules, no `.env`
+  COPY) passes. Not verified here: an actual `docker build` — no
+  Docker runtime in the environment this was prepared in, so image
+  builds are first proven on a machine with Docker / Day-22 CI, and
+  this entry does not claim otherwise.
+- Learned: an image is a trust boundary, not packaging. What the
+  `.dockerignore` excludes matters as much as what the Dockerfile
+  copies.
+- Next (Day 9, Tue 29 Dec): `docker-compose.yml` — api, web, worker,
+  Postgres+pgvector, Redis, healthchecks, `make up/down/logs`.

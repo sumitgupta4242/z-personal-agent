@@ -1,0 +1,41 @@
+# Build context is the repo root for the api/worker images.
+# Nothing secret, cached or generated may enter an image layer.
+
+.git
+.github
+
+# Environment & secrets — runtime config comes from the environment
+# (Compose / host), never from a file baked into an image.
+.env
+.env.*
+*.pem
+*.key
+
+# Python caches / local environments
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.pyright
+
+# Node / Next.js build output (web image has its own context + ignore)
+**/node_modules
+**/.next
+**/out
+**/dist
+*.tsbuildinfo
+
+# Local data / coverage
+data
+*.db
+*.sqlite3
+.cache
+coverage
+htmlcov
+
+# OS / editor
+.DS_Store
+.idea
+.vscode

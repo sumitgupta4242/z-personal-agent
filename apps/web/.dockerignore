@@ -1,0 +1,11 @@
+# Web build context is apps/web. No secrets, caches or local build
+# output in the image — the builder stage produces .next itself.
+.env
+.env.*
+node_modules
+.next
+out
+dist
+coverage
+*.tsbuildinfo
+.DS_Store

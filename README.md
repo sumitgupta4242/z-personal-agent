@@ -53,7 +53,10 @@ make check      # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
 One root `pyproject.toml` sets the bar for the whole monorepo; dev tools
 are pinned there and in `uv.lock`. The one-command full stack
 (`docker compose up`: api + web + worker + Postgres/pgvector + Redis)
-arrives on Day 9 and will replace this stub.
+arrives on Day 9 and will replace this stub. Day 8 added the three
+images (`make docker-build`: api, worker, web — multi-stage,
+non-root); api/worker entrypoints land Days 10-17, so those images
+currently state that instead of serving.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
