@@ -30,11 +30,25 @@ infra/              Docker, Compose, deploy
 Each package README states its ownership and rules. `make help` lists
 the available commands.
 
-## Quickstart (honest stub — Week 1 state)
-What runs today is the web shell and the Python quality gates. There is
-no API, database or model call yet; those land in Week 2 onwards
-(Docker/Compose Days 8–9, config Day 10, DB Day 13). Commands below
-are only ones that work at this commit.
+## Quickstart (honest stub — Week 2 state)
+The local stack exists; the product inside it is still being built.
+There is no API entrypoint or model call yet (config Day 10, DB
+Day 13, API router Day 17). Commands below are only ones that work
+at this commit.
+
+Full local stack (Docker Compose, Day 9):
+```bash
+make up     # build + start api, web, worker, Postgres+pgvector, Redis
+make ps     # status + health (db, redis, web report healthy)
+make logs   # follow logs
+make down   # stop; named volumes/data are kept
+```
+Web shell: http://localhost:3000. Honest limitation: api/worker
+images build and start, then exit printing that their entrypoint has
+not landed yet — they are not restart-looped or faked. Postgres
+(pgvector extension enabled on first init) and Redis (AOF) persist
+in named volumes. Local-dev credential defaults live in
+`docker-compose.yml`; override them in a local `.env`.
 
 Web shell (Next.js, local-only echo — nothing is sent anywhere):
 ```bash
@@ -51,12 +65,10 @@ make check      # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
 ```
 
 One root `pyproject.toml` sets the bar for the whole monorepo; dev tools
-are pinned there and in `uv.lock`. The one-command full stack
-(`docker compose up`: api + web + worker + Postgres/pgvector + Redis)
-arrives on Day 9 and will replace this stub. Day 8 added the three
-images (`make docker-build`: api, worker, web — multi-stage,
-non-root); api/worker entrypoints land Days 10-17, so those images
-currently state that instead of serving.
+are pinned there and in `uv.lock`. Day 8 added the three images
+(`make docker-build`: api, worker, web — multi-stage, non-root) and
+Day 9 wired them into `docker-compose.yml` with Postgres+pgvector
+and Redis.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·

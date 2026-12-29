@@ -1,0 +1,137 @@
+# Local development stack (Day 9).
+#
+#   make up      build + start everything (detached)
+#   make ps      service status, including health
+#   make logs    follow logs
+#   make down    stop and remove containers (volumes are kept)
+#
+# Honest state at this commit: db, redis and web are real, long-running
+# services with healthchecks. api and worker build from the Day-8
+# images but have no entrypoint yet (typed config Day 10, API router
+# Day 17, arq with the first job), so they start, print that, and
+# exit — they are deliberately NOT restart-looped or faked with a
+# sleep command. Their healthchecks arrive with their entrypoints.
+#
+# Defaults below are local-development only. Override them in a local
+# .env (git-ignored, never committed); production gets real secrets
+# from the host environment, never from this file.
+
+name: z-personal-agent
+
+services:
+  db:
+    # pgvector image, not plain postgres: the vector extension must
+    # exist before Day 13 (SQLAlchemy/Alembic) creates any table.
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zagent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zagent_local}
+      POSTGRES_DB: ${POSTGRES_DB:-zagent}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Runs once, on first initialisation of an empty data volume:
+      # creates the vector extension (see infra/postgres/init.sql).
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # AOF persistence: queued arq jobs should survive a local restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: z-personal-agent-api
+    # No restart policy: the Day-8 placeholder command exits on
+    # purpose. Restarting it would loop a message, not serve traffic.
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Service names are the hostnames inside the Compose network.
+      # asyncpg is the driver Day 13 wires up; Day 10 typed config
+      # validates this URL at startup.
+      DATABASE_URL: >-
+        postgresql+asyncpg://${POSTGRES_USER:-zagent}:${POSTGRES_PASSWORD:-zagent_local}@db:5432/${POSTGRES_DB:-zagent}
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: workers/worker/Dockerfile
+    image: z-personal-agent-worker
+    # Same placeholder rule as api: exits honestly until the arq
+    # entrypoint lands with the first real job. No ports — the
+    # worker takes jobs from Redis, it serves no HTTP.
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: >-
+        postgresql+asyncpg://${POSTGRES_USER:-zagent}:${POSTGRES_PASSWORD:-zagent_local}@db:5432/${POSTGRES_DB:-zagent}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    image: z-personal-agent-web
+    restart: unless-stopped
+    environment:
+      # Server-side calls from Next.js reach the API by service name.
+      # Nothing in the shell calls it yet (SSE wiring is Day 29);
+      # the variable is named now so Day 10 config has one list.
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+    healthcheck:
+      # Node 22 has global fetch; no curl/wget needed in the image.
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://localhost:3000')
+          .then(r => process.exit(r.ok ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+volumes:
+  postgres-data:
+  redis-data:

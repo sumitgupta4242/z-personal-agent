@@ -197,3 +197,36 @@
   copies.
 - Next (Day 9, Tue 29 Dec): `docker-compose.yml` — api, web, worker,
   Postgres+pgvector, Redis, healthchecks, `make up/down/logs`.
+
+## 2026-12-29 — Day 9: local Compose stack
+- `docker-compose.yml`: five services — db (pgvector/pgvector:pg16,
+  vector extension enabled by `infra/postgres/init.sql` on first
+  volume init), redis (7-alpine, AOF persistence), api, worker, web.
+  Healthchecks on the long-running services (pg_isready, redis-cli
+  ping, HTTP fetch from the web image); api/worker `depends_on`
+  healthy db/redis instead of racing them. Named volumes keep data
+  across `make down`; `make up/down/logs/ps` wrap the lifecycle.
+- Honest state, same rule as Day 8: api/worker have no entrypoint
+  yet (config Day 10, router Day 17, arq with first job), so they
+  start, print that, and exit. They get no restart policy and no
+  fake sleep/healthcheck — a green-looking stack that serves nothing
+  would be a lie the Day-17 health endpoint then has to un-tell.
+  "All services healthy" becomes literally true when the entrypoints
+  land; today db/redis/web are the healthy ones.
+- Local-dev credential defaults are in the Compose file, every one
+  overridable from a git-ignored `.env`; production secrets never
+  come from this file. DATABASE_URL uses service-name hostnames
+  (`db`, `redis`) inside the Compose network.
+- Verified: YAML parses; `tests/test_compose.py` (7 contract tests —
+  services, pgvector init, healthchecks, healthy-dependency waits,
+  volumes, no committed secret, no fake restart loop, Makefile
+  targets) passes with the Day-8 suite. Not verified here: an actual
+  `docker compose up` — still no Docker runtime in the preparation
+  environment, so first real boot is on a Docker machine / Day-22 CI,
+  and this entry does not claim otherwise.
+- Learned: `depends_on` without a health condition only orders
+  container starts, not readiness — the database accepting
+  connections is a different event from the container existing.
+- Next (Day 10, Wed 30 Dec): typed config — Pydantic Settings,
+  documented `.env.example`, fail-fast on missing vars, secret
+  redaction in repr/logs.
