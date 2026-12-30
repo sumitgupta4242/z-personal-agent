@@ -2,16 +2,19 @@
 #
 # One root pyproject for the whole monorepo: the API, worker and packages
 # share one lint/type/test bar. Runtime dependencies arrive with the code
-# that needs them (FastAPI Day 10+, SQLAlchemy Day 13); today only the
-# dev toolchain is pinned, so `make lint typecheck test` is green on the
-# still-empty packages and stays the gate every later day must pass.
+# that needs them (Pydantic Settings Day 10, SQLAlchemy Day 13, FastAPI
+# with the router); the dev toolchain is pinned exactly, and
+# `make lint typecheck test` is the gate every day must pass.
 
 [project]
 name = "z-personal-agent"
 version = "0.0.0"
 description = "Personal AI agent with persistent memory, hybrid RAG and typed tool use"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
 
 # The repo root is not an installable package (apps/packages own their
 # code); uv only manages the environment and the dev toolchain here.

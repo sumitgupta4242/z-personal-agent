@@ -32,7 +32,8 @@ the available commands.
 
 ## Quickstart (honest stub — Week 2 state)
 The local stack exists; the product inside it is still being built.
-There is no API entrypoint or model call yet (config Day 10, DB
+Typed config landed Day 10 (`apps/api/config.py`, validated against
+`.env.example`); there is no API entrypoint or model call yet (DB
 Day 13, API router Day 17). Commands below are only ones that work
 at this commit.
 
@@ -66,9 +67,10 @@ make check      # lint (Ruff) + typecheck (Pyright strict) + test (pytest)
 
 One root `pyproject.toml` sets the bar for the whole monorepo; dev tools
 are pinned there and in `uv.lock`. Day 8 added the three images
-(`make docker-build`: api, worker, web — multi-stage, non-root) and
+(`make docker-build`: api, worker, web — multi-stage, non-root),
 Day 9 wired them into `docker-compose.yml` with Postgres+pgvector
-and Redis.
+and Redis, and Day 10 added fail-fast typed configuration with
+secret redaction (copy `.env.example` to `.env` for local runs).
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·

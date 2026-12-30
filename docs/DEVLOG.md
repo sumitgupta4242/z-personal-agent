@@ -230,3 +230,36 @@
 - Next (Day 10, Wed 30 Dec): typed config — Pydantic Settings,
   documented `.env.example`, fail-fast on missing vars, secret
   redaction in repr/logs.
+
+## 2026-12-30 — Day 10: typed configuration
+- `apps/api/config.py`: one Pydantic Settings object is the only place
+  configuration is read. `DATABASE_URL`/`REDIS_URL` are required with
+  no defaults (fail fast at startup, error names the variable);
+  `APP_ENV`/`LOG_LEVEL`/`MODEL_PROVIDER` are closed literal sets;
+  URL schemes are validated without echoing the URL.
+- Secrets are `SecretStr` — including the database/Redis URLs, because
+  URLs embed passwords — so `repr`, `str`, JSON serialisation and the
+  `redacted_summary()` log view show presence flags, never values.
+  Error messages are rebuilt from structured validation errors so only
+  variable names and reasons surface.
+- Optional-until-used, required-when-used: Google OAuth credentials
+  (Day 23) may stay blank locally (blank means unset), but
+  `MODEL_PROVIDER=hosted` without `MODEL_API_KEY`, and
+  staging/production without a 32+ character `JWT_SECRET`, fail at
+  startup instead of at first use.
+- `.env.example` is now the documented variable list, kept in sync with
+  `config.py` by a test; the same `.env` feeds Compose, so unrelated
+  variables are ignored, not rejected. First runtime dependencies:
+  `pydantic` + `pydantic-settings`, pinned exactly like the dev tools,
+  `uv.lock` regenerated.
+- Verified: `tests/test_config.py` (10 tests — missing vars named,
+  invalid level/URLs rejected, secrets absent from repr/str/JSON/
+  summary/errors, blank-means-unset, hosted/production rules,
+  `.env.example` coverage) plus Ruff and Pyright strict green.
+- Learned: configuration is a security boundary, not plumbing. The
+  dangerous defaults are the quiet ones — a fallback secret, a URL
+  printed in a log line — so the type system, not discipline, carries
+  the redaction rule.
+- Next (Day 11, Thu 31 Dec): light day — core domain schemas in
+  `packages/agent-core/schemas.py` (`AgentRun`, `Message`, `ToolCall`,
+  `Approval`, `MemoryCandidate`, run-state enum).
