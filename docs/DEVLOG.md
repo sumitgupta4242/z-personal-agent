@@ -263,3 +263,35 @@
 - Next (Day 11, Thu 31 Dec): light day — core domain schemas in
   `packages/agent-core/schemas.py` (`AgentRun`, `Message`, `ToolCall`,
   `Approval`, `MemoryCandidate`, run-state enum).
+
+## 2026-12-31 — Day 11: core domain schemas
+- `packages/agent-core/schemas.py`: the shared vocabulary every other
+  layer speaks — `AgentRun`, `Message`, `ToolCall`, `Approval`,
+  `MemoryCandidate`, plus `RunState`/`MessageRole`/`RiskTier`/
+  `ToolCallStatus`/`ApprovalStatus`/`MemoryKind`/`Sensitivity` enums.
+  Pure domain: no I/O, no provider SDKs, no DB types; persistence
+  (Days 13/15) maps to these schemas instead of redefining them.
+- Invalid states are unrepresentable where cheap: frozen models,
+  unknown fields rejected, timezone-aware timestamps only, and
+  cross-field validators — terminal run without `finished_at`,
+  failed run/tool call without an error, approval expiring before it
+  was created, `step_count` past `max_steps`, tool message without
+  its `tool_call_id` all fail validation, not code review.
+- The run-state transition map lives next to the enum
+  (`queued → running → waiting_approval → running → terminal`, no
+  outgoing edges from terminal states) so the Day-26 runtime enforces
+  exactly what the schema declares. `Approval.payload_hash` (SHA-256
+  hex) binds a decision to the exact previewed arguments; a run must
+  name a versioned prompt (`system_v1`) so its behaviour can be
+  reproduced and graded.
+- Verified: `tests/test_schemas.py` (10 tests — JSON round-trip for
+  all five models, transition table, frozen/closed models, naive
+  datetimes, and each invalid combination above) plus Ruff and
+  Pyright strict green.
+- Learned: schemas are where the approval gate actually starts. If
+  `ToolCall.arguments` is JSON-only by construction, the thing the
+  user approves and the thing that executes cannot diverge in type —
+  the Day-28 hash check then only has to catch value changes.
+- Next (Day 12, Fri 1 Jan): light day — prompt registry design +
+  `prompts/system_v1.md`, versioning rule (change ⇒ version bump),
+  snapshot test.

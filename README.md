@@ -33,8 +33,9 @@ the available commands.
 ## Quickstart (honest stub — Week 2 state)
 The local stack exists; the product inside it is still being built.
 Typed config landed Day 10 (`apps/api/config.py`, validated against
-`.env.example`); there is no API entrypoint or model call yet (DB
-Day 13, API router Day 17). Commands below are only ones that work
+`.env.example`) and core domain schemas Day 11
+(`packages/agent-core/schemas.py`); there is no API entrypoint or
+model call yet (DB Day 13, API router Day 17). Commands below are only ones that work
 at this commit.
 
 Full local stack (Docker Compose, Day 9):
@@ -70,7 +71,9 @@ are pinned there and in `uv.lock`. Day 8 added the three images
 (`make docker-build`: api, worker, web — multi-stage, non-root),
 Day 9 wired them into `docker-compose.yml` with Postgres+pgvector
 and Redis, and Day 10 added fail-fast typed configuration with
-secret redaction (copy `.env.example` to `.env` for local runs).
+secret redaction (copy `.env.example` to `.env` for local runs), and
+Day 11 defined the core domain schemas (`AgentRun`, `Message`,
+`ToolCall`, `Approval`, `MemoryCandidate`) in `packages/agent-core/`.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·
