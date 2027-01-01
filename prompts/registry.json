@@ -1,0 +1,9 @@
+{
+  "prompts": [
+    {
+      "description": "Base system prompt: trust boundaries, approval gates, tool/evidence and memory rules, style. Any edit ships as system_v2, never in place.",
+      "name": "system_v1",
+      "sha256": "df235060716b384a7aacfba06a827bfe2fc340ff34054678a05ccc66a9b32a47"
+    }
+  ]
+}

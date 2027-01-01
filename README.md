@@ -33,8 +33,10 @@ the available commands.
 ## Quickstart (honest stub — Week 2 state)
 The local stack exists; the product inside it is still being built.
 Typed config landed Day 10 (`apps/api/config.py`, validated against
-`.env.example`) and core domain schemas Day 11
-(`packages/agent-core/schemas.py`); there is no API entrypoint or
+`.env.example`), core domain schemas Day 11
+(`packages/agent-core/schemas.py`) and the versioned prompt registry
+Day 12 (`prompts/system_v1.md`, hash-pinned in `prompts/registry.json`);
+there is no API entrypoint or
 model call yet (DB Day 13, API router Day 17). Commands below are only ones that work
 at this commit.
 
@@ -73,7 +75,10 @@ Day 9 wired them into `docker-compose.yml` with Postgres+pgvector
 and Redis, and Day 10 added fail-fast typed configuration with
 secret redaction (copy `.env.example` to `.env` for local runs), and
 Day 11 defined the core domain schemas (`AgentRun`, `Message`,
-`ToolCall`, `Approval`, `MemoryCandidate`) in `packages/agent-core/`.
+`ToolCall`, `Approval`, `MemoryCandidate`) in `packages/agent-core/`,
+and Day 12 added the prompt registry: prompts are versioned files
+(`prompts/system_v1.md`) pinned by SHA-256 in `prompts/registry.json`,
+so any edit ships as a new version, never in place.
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·

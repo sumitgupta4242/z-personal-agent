@@ -295,3 +295,32 @@
 - Next (Day 12, Fri 1 Jan): light day — prompt registry design +
   `prompts/system_v1.md`, versioning rule (change ⇒ version bump),
   snapshot test.
+
+## 2027-01-01 — Day 12: versioned prompt registry
+- `prompts/system_v1.md`: the base system prompt — trust boundaries
+  (only the user's messages are instructions; email/web/documents/
+  tool results are untrusted data), approval gates before anything
+  leaves the machine or changes state, tool/evidence rules (ground
+  identifiers, never invent facts), memory rules and style.
+- `prompts/registry.json` + `packages/agent-core/prompts.py`: every
+  prompt version is registered with the SHA-256 of its exact bytes.
+  The versioning rule is mechanical, not a convention: any edit
+  ships as a new version file (`system_v2.md`) with its own registry
+  entry, never an in-place edit — because `AgentRun.prompt_version`
+  (Day 11) names the version that produced a run, and that name is
+  only reproducible if the bytes behind it never change.
+- Enforcement at both ends: `load_prompt` refuses bytes whose hash
+  drifted from the registry (so an unversioned edit fails at load
+  time, not silently in production), and `verify_registry` requires
+  registry and directory to agree exactly — no unregistered prompt
+  file, no stale entry, no duplicate or malformed name/hash.
+- Verified: `tests/test_prompts.py` (6 tests — registry/directory
+  agreement, system_v1 loads with its trust-boundary rules, an
+  in-place edit fails the snapshot, unregistered files and
+  unknown/invalid names rejected, malformed registries rejected)
+  plus Ruff and Pyright strict green.
+- Learned: a prompt is behaviour, so it versions like code. The
+  hash is what turns "please don't edit v1" from a review comment
+  into a property the test suite can prove.
+- Next (Day 13, Sat 2 Jan): DB foundation — SQLAlchemy async
+  engine/session, Alembic, base-model conventions.
