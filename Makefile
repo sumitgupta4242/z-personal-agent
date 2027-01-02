@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help tree install lint format typecheck test check docker-build up down logs ps
+.PHONY: help tree install lint format typecheck test check docker-build up down logs ps migrate migrate-down
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -27,6 +27,12 @@ test: ## pytest
 	uv run pytest
 
 check: lint typecheck test ## All gates: lint + typecheck + test
+
+migrate: ## Apply DB migrations to head (needs DATABASE_URL, Day 13)
+	uv run alembic upgrade head
+
+migrate-down: ## Roll DB migrations back to an empty database
+	uv run alembic downgrade base
 
 docker-build: ## Build api, worker and web images (Day 8)
 	docker build -f apps/api/Dockerfile -t z-personal-agent-api .

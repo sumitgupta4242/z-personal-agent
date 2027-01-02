@@ -35,9 +35,10 @@ The local stack exists; the product inside it is still being built.
 Typed config landed Day 10 (`apps/api/config.py`, validated against
 `.env.example`), core domain schemas Day 11
 (`packages/agent-core/schemas.py`) and the versioned prompt registry
-Day 12 (`prompts/system_v1.md`, hash-pinned in `prompts/registry.json`);
-there is no API entrypoint or
-model call yet (DB Day 13, API router Day 17). Commands below are only ones that work
+Day 12 (`prompts/system_v1.md`, hash-pinned in `prompts/registry.json`)
+and the DB foundation Day 13 (`apps/api/db/` — SQLAlchemy async
+engine/session, Alembic baseline, `make migrate`); there is no API
+entrypoint or model call yet (first tables Day 15, API router Day 17). Commands below are only ones that work
 at this commit.
 
 Full local stack (Docker Compose, Day 9):
@@ -76,9 +77,16 @@ and Redis, and Day 10 added fail-fast typed configuration with
 secret redaction (copy `.env.example` to `.env` for local runs), and
 Day 11 defined the core domain schemas (`AgentRun`, `Message`,
 `ToolCall`, `Approval`, `MemoryCandidate`) in `packages/agent-core/`,
-and Day 12 added the prompt registry: prompts are versioned files
+Day 12 added the prompt registry: prompts are versioned files
 (`prompts/system_v1.md`) pinned by SHA-256 in `prompts/registry.json`,
-so any edit ships as a new version, never in place.
+so any edit ships as a new version, never in place, and Day 13 laid
+the DB foundation: SQLAlchemy async engine/session with explicit
+transaction boundaries (`session_scope`), base-model conventions
+(UUID ids, timezone-aware DB-clock timestamps, non-null indexed
+`user_id` on every user-owned table, deterministic constraint names),
+and Alembic migrations (`alembic.ini` + `apps/api/migrations/`,
+baseline revision 0001; the URL comes from `DATABASE_URL`, never from
+a committed file).
 
 ## Stack
 FastAPI + arq worker · Next.js · PostgreSQL + pgvector · Redis ·

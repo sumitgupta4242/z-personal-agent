@@ -2,8 +2,8 @@
 #
 # One root pyproject for the whole monorepo: the API, worker and packages
 # share one lint/type/test bar. Runtime dependencies arrive with the code
-# that needs them (Pydantic Settings Day 10, SQLAlchemy Day 13, FastAPI
-# with the router); the dev toolchain is pinned exactly, and
+# that needs them (Pydantic Settings Day 10, SQLAlchemy/Alembic
+# Day 13, FastAPI with the router); the dev toolchain is pinned exactly, and
 # `make lint typecheck test` is the gate every day must pass.
 
 [project]
@@ -12,8 +12,11 @@ version = "0.0.0"
 description = "Personal AI agent with persistent memory, hybrid RAG and typed tool use"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic==1.20.1",
+    "asyncpg==0.32.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "sqlalchemy[asyncio]==2.1.10",
 ]
 
 # The repo root is not an installable package (apps/packages own their
@@ -23,6 +26,7 @@ package = false
 
 [dependency-groups]
 dev = [
+    "aiosqlite==0.22.1",
     "pre-commit==4.7.0",
     "pyright==1.1.414",
     "pytest==9.2.0",
@@ -56,6 +60,8 @@ indent-style = "space"
 # particular must stay fully typed — it is the pure domain layer.
 [tool.pyright]
 include = ["apps/api", "packages", "workers", "tests"]
+# apps/api is the API import root (db.*, config) until packaging lands.
+extraPaths = ["apps/api"]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
 reportMissingTypeStubs = false
@@ -64,3 +70,4 @@ reportMissingTypeStubs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+pythonpath = ["apps/api"]

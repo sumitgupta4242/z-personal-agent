@@ -324,3 +324,45 @@
   into a property the test suite can prove.
 - Next (Day 13, Sat 2 Jan): DB foundation — SQLAlchemy async
   engine/session, Alembic, base-model conventions.
+
+## 2027-01-02 — Day 13: DB foundation (SQLAlchemy async + Alembic)
+- `apps/api/db/base.py`: the conventions every table inherits instead
+  of copy-pasting — UUID primary keys generated in Python (a run/tool
+  call has its identity before flush, and ids never leak row counts),
+  `created_at`/`updated_at` as timezone-aware timestamps set by the
+  database clock (`server_default=now()`), a deterministic constraint
+  naming convention so Alembic autogenerate diffs stay reviewable,
+  and the `user_id` rule: every user-owned table carries a non-null,
+  indexed `user_id` column, because cross-user isolation is only
+  testable if ownership is on the row, never inferred through joins.
+  The FK to `users.id` arrives with the users table on Day 15.
+- `apps/api/db/session.py`: one async engine/session factory —
+  `pool_pre_ping` (a connection killed by a Postgres restart is
+  replaced, not handed to the next request), `expire_on_commit=False`
+  (lazy refresh after commit raises `MissingGreenlet` in async code),
+  URL normalisation to the asyncpg driver, and `session_scope` as
+  the explicit transaction boundary: commit on success, rollback on
+  any exception. The URL is passed in from Day-10 config and never
+  logged — it embeds a password.
+- Alembic: `alembic.ini` + `apps/api/migrations/` (async-aware
+  `env.py`, `Base.metadata` as target, `compare_type` on). The URL
+  comes from `DATABASE_URL` in the environment, never from a
+  committed file; migrations deliberately do not import full
+  settings — they need one variable, not a valid Redis URL, to run.
+  Baseline revision `0001` is a deliberate no-op: it proves the whole
+  chain on an empty database and gives every environment an explicit
+  `alembic_version` before Day 15 adds the first real tables.
+  `make migrate` / `make migrate-down` wrap the lifecycle.
+- Verified: `tests/test_db.py` (5 tests — naming convention, mixin
+  columns, URL normalisation, commit/rollback against async SQLite,
+  and the acceptance test: migration up → down → up clean on an
+  empty DB) plus the full suite (31 tests), Ruff and Pyright strict
+  green. Not verified here: migrations against live Postgres — no
+  Docker runtime in this environment; first real run is the Compose
+  stack / Day-22 CI, and this entry does not claim otherwise.
+- Learned: the foundation day is where isolation is won or lost.
+  Retrofitting `user_id` onto tables that grew without it is a data
+  migration; declaring it in a mixin before the first table exists
+  is three lines.
+- Next (Day 14, Sun 3 Jan): light review day — golden-task schema
+  draft in `packages/evals/schema.py`.

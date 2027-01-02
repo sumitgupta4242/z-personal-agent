@@ -7,4 +7,8 @@ to HTTP and persistence.
 
 Status: typed config landed Day 10 (`config.py` — Pydantic Settings,
 fail-fast on missing/invalid variables, secrets masked in repr/logs;
-see `.env.example`). No HTTP entrypoint yet: DB Day 13, router Day 17.
+see `.env.example`); DB foundation landed Day 13 (`db/` — SQLAlchemy
+async engine/session, base-model conventions: UUID ids, DB-clock
+timestamps, the `user_id` rule; Alembic in `migrations/`, baseline
+revision 0001, `make migrate` / `make migrate-down`). First tables
+Day 15, HTTP router Day 17 — no entrypoint yet.
